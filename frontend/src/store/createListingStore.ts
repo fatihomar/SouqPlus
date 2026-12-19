@@ -31,6 +31,8 @@ export interface ListingFormData {
   // Actually, standard practice: we don't persist File objects. We'll store them in a non-persisted part of state or just accept they reset on refresh.
 }
 
+const DRAFT_STORAGE_KEY = 'souqplus-listing-draft';
+
 interface CreateListingState {
   currentStep: number;
   formData: ListingFormData;
@@ -38,6 +40,8 @@ interface CreateListingState {
   nextStep: () => void;
   prevStep: () => void;
   updateFormData: (data: Partial<ListingFormData>) => void;
+  saveDraft: () => void;
+  loadDraft: () => boolean;
   resetForm: () => void;
 }
 
@@ -54,7 +58,7 @@ const initialFormData: ListingFormData = {
 };
 
 export const useCreateListingStore = create<CreateListingState>()(
-  (set) => ({
+  (set, get) => ({
     currentStep: 1,
     formData: initialFormData,
     
@@ -66,7 +70,42 @@ export const useCreateListingStore = create<CreateListingState>()(
       set((state) => ({
         formData: { ...state.formData, ...data },
       })),
+
+    saveDraft: () => {
+      if (typeof window === 'undefined') return;
+      const { images: _ignoredFiles, ...serializableData } = get().formData;
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(serializableData));
+      } catch (err) {
+        console.error('Failed to save listing draft:', err);
+      }
+    },
+
+    loadDraft: () => {
+      if (typeof window === 'undefined') return false;
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          set((state) => ({
+            formData: { ...state.formData, ...parsed, images: [] },
+          }));
+          return true;
+        }
+      } catch (err) {
+        console.error('Failed to load listing draft:', err);
+      }
+      return false;
+    },
       
-    resetForm: () => set({ currentStep: 1, formData: initialFormData }),
+    resetForm: () => {
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch {}
+      }
+      set({ currentStep: 1, formData: initialFormData });
+    },
   })
 );

@@ -13,14 +13,15 @@ import { useTranslations } from 'next-intl';
 
 export default function CreateListingPage() {
   const { user, isAuthenticated } = useAuthStore();
-  const { resetForm } = useCreateListingStore();
+  const { resetForm, saveDraft, loadDraft } = useCreateListingStore();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
   const t = useTranslations('createListing');
 
   useEffect(() => {
     setIsClient(true);
-  }, []);
+    loadDraft();
+  }, [loadDraft]);
 
   useEffect(() => {
     if (isClient) {
@@ -39,6 +40,7 @@ export default function CreateListingPage() {
   }
 
   const handleSaveDraft = () => {
+    saveDraft();
     toast.success(t('draftSaved'));
   };
 
