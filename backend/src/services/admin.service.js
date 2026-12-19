@@ -10,8 +10,8 @@ class AdminService {
     const realEstateListings = await prisma.listing.count({ where: { category: 'REAL_ESTATE' } });
     const carListings = await prisma.listing.count({ where: { category: 'CAR' } });
 
-    // Pending reports (total reports in system)
-    const pendingReports = await prisma.report.count();
+    // Pending reports count
+    const pendingReports = await prisma.report.count({ where: { status: 'PENDING' } });
 
     return {
       totalUsers,

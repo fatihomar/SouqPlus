@@ -148,8 +148,8 @@ class AuthService {
       return { message: 'إذا كان هذا البريد مسجلاً، ستصلك رسالة قريباً' }; 
     }
 
-    // توليد كود حقيقي عشوائي وآمن
-    const realCode = crypto.randomBytes(32).toString('hex');
+    // توليد كود تحقق آمن من 6 أرقام متوافق مع قواعد التحقق والواجهة الأمامية
+    const realCode = crypto.randomInt(100000, 1000000).toString();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // صالح لـ 15 دقائق
 
     const hashedCode = await bcrypt.hash(realCode, 10);

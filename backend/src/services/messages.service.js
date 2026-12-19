@@ -36,6 +36,7 @@ class MessagesService {
         senderId,
         receiverId,
         listingId: listingId || null,
+        imageUrl: imageUrl || null,
         content: content || ''
       },
       include: {

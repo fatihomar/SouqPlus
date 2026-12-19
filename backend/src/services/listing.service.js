@@ -171,6 +171,7 @@ class ListingService {
         seller: { select: { id: true, fullName: true, isVerified: true, phoneNumber: true } },
         propertyDetails: true,
         carDetails: true,
+        ...(viewerId ? { favorites: { where: { userId: viewerId }, select: { userId: true } } } : {}),
       },
     });
 

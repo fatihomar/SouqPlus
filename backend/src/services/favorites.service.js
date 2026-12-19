@@ -44,7 +44,10 @@ class FavoritesService {
 
   async getFavorites(userId) {
     const favorites = await prisma.favorite.findMany({
-      where: { userId },
+      where: {
+        userId,
+        listing: { status: { not: 'DELETED' } }
+      },
       include: {
         listing: {
           include: {
