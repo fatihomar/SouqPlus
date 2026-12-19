@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -10,7 +10,7 @@ import FiltersSidebar from "@/components/explore/FiltersSidebar";
 import { SlidersHorizontal, Search, Home as HomeIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-export default function ExplorePage() {
+function ExploreContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("explore"); 
@@ -253,5 +253,13 @@ export default function ExplorePage() {
         </div>
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense fallback={<div className="flex justify-center items-center min-h-screen"><div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-100 border-t-primary"></div></div>}>
+      <ExploreContent />
+    </Suspense>
   );
 }

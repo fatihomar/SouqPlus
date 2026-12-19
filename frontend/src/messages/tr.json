@@ -497,7 +497,9 @@
     "OFFER_RECEIVED": "\"{title}\" için {name} tarafından ${amount} tutarında yeni bir teklif aldınız.",
     "OFFER_ACCEPTED": "Tebrikler! \"{title}\" için verdiğiniz ${amount} tutarındaki teklif kabul edildi. Lütfen satıcıyla iletişime geçin.",
     "OFFER_REJECTED": "Maalesef, \"{title}\" için verdiğiniz ${amount} tutarındaki teklif satıcı tarafından reddedildi.",
-    "OFFER_REJECTED_AUTO": "Üzgünüz, \"{title}\" ilanı satıcının başka bir teklifi kabul etmesi nedeniyle kapatıldı."
+    "OFFER_REJECTED_AUTO": "Üzgünüz, \"{title}\" ilanı satıcının başka bir teklifi kabul etmesi nedeniyle kapatıldı.",
+    "OFFER_COMPLETED": "Satın alma onaylandı! \"{title}\" için ${amount} tutarındaki anlaşma tamamlandı.",
+    "OFFER_CANCELLED_BY_BUYER": "Alıcı, \"{title}\" için yaptığı ${amount} tutarındaki teklifi iptal etti."
   },
   "explore": {
     "all": "Tümü",

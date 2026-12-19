@@ -43,6 +43,7 @@
     "ERR_TRANSMISSION_REQUIRED": "يرجى تحديد نوع الناقل",
     "ERR_CONDITION_REQUIRED": "يرجى تحديد حالة المركبة",
     "ERR_UNKNOWN_FIELDS_NOT_ALLOWED": "الطلب يحتوي على حقول غير مصرح بها",
+    "ERR_INVALID_WHATSAPP": "صيغة رقم الواتساب غير صالحة",
     "VALIDATION_ERROR": "يرجى مراجعة الاستمارة للتأكد من عدم وجود أخطاء",
     "EMAIL_ALREADY_EXISTS": "البريد الإلكتروني مسجل مسبقاً",
     "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
@@ -204,7 +205,17 @@
     "viewListing": "عرض الإعلان",
     "buyer": "المشتري:",
     "seller": "البائع:",
-    "amount": "قيمة العرض:"
+    "amount": "قيمة العرض:",
+    "fetchError": "فشل تحميل العروض",
+    "generalError": "حدث خطأ أثناء تنفيذ العملية",
+    "aiSuccess": "تم تحليل العرض بنجاح",
+    "aiError": "تعذر تحليل العرض بالذكاء الاصطناعي حالياً",
+    "aiAdviceLabel": "توصية الذكاء الاصطناعي:",
+    "aiAccept": "قبول العرض",
+    "aiReject": "رفض العرض",
+    "aiNegotiate": "التفاوض",
+    "aiReplySuggest": "رد مقترح:",
+    "analyzeOfferBtn": "تحليل العرض بالذكاء الاصطناعي"
   },
   "home": {
     "heroFind": "ابحث عن",
@@ -272,6 +283,7 @@
     "fuel": "الوقود",
     "makeOffer": "تقديم عرض سعر",
     "sendMessage": "إرسال رسالة",
+    "whatsapp": "تواصل عبر واتساب",
     "share": "مشاركة",
     "save": "حفظ",
     "offerSent": "تم إرسال عرضك بنجاح!",
@@ -476,7 +488,9 @@
     "OFFER_RECEIVED": "تلقيت عرضاً جديداً بقيمة ${amount} على إعلانك \"{title}\" من {name}.",
     "OFFER_ACCEPTED": "مبروك! تم قبول عرضك بقيمة ${amount} لإعلان \"{title}\". يرجى التواصل مع البائع.",
     "OFFER_REJECTED": "عذراً، قام البائع برفض عرضك بقيمة ${amount} لإعلان \"{title}\".",
-    "OFFER_REJECTED_AUTO": "نأسف، تم إغلاق الإعلان \"{title}\" نظراً لقبول البائع لعرض آخر."
+    "OFFER_REJECTED_AUTO": "نأسف، تم إغلاق الإعلان \"{title}\" نظراً لقبول البائع لعرض آخر.",
+    "OFFER_COMPLETED": "تم تأكيد الشراء وإتمام الصفقة لعرض بقيمة ${amount} لإعلان \"{title}\".",
+    "OFFER_CANCELLED_BY_BUYER": "قام المشتري بإلغاء العرض بقيمة ${amount} لإعلان \"{title}\"."
   },
   "explore": {
     "all": "الكل",

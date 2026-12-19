@@ -57,6 +57,7 @@ export function BasicInfoSection({ errors, tErrors }: BasicInfoSectionProps) {
               {t("forRent")}
             </button>
           </div>
+          {errors.listingType && <p className="text-xs text-red-500">{tErrors(errors.listingType as any) || errors.listingType}</p>}
         </div>
 
         {formData.listingType === 'RENT' && (

@@ -51,7 +51,7 @@ export default function AdminLogsPage() {
             onChange={(e) => { setAction(e.target.value); setPage(1); }}
             className="w-full md:w-auto px-4 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-primary text-sm font-medium"
           >
-            <option value="ALL">{t('allStatuses')}</option>
+            <option value="">{t('allStatuses')}</option>
             <option value="BAN_USER">{t('logTypes.banUser', { defaultValue: 'Ban User' })}</option>
             <option value="UNBAN_USER">{t('logTypes.unbanUser', { defaultValue: 'Unban User' })}</option>
             <option value="UPDATE_LISTING_STATUS">{t('logTypes.updateListing', { defaultValue: 'Update Listing' })}</option>

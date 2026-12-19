@@ -49,10 +49,11 @@ axiosInstance.interceptors.response.use(
   },
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear local storage and redirect to login if token is invalid
-      // Skip this if the request itself was a login request or if already on login page
-      const isAuthRequest = error.config && error.config.url && (error.config.url.includes('/auth/login') || error.config.url.includes('/auth/register'));
-      if (typeof window !== 'undefined' && !isAuthRequest && window.location.pathname !== '/login') {
+      // Clear local storage and redirect to login if token is invalid on protected requests
+      // Skip redirect for login/register/me checks so guests can browse public pages & register
+      const reqUrl = error.config?.url || '';
+      const isAuthCheck = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register') || reqUrl.includes('/auth/me');
+      if (typeof window !== 'undefined' && !isAuthCheck && window.location.pathname !== '/login') {
         localStorage.removeItem('auth-storage');
         window.location.href = '/login';
       }

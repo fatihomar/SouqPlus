@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 
 export default function CreateListingPage() {
   const { user, isAuthenticated } = useAuthStore();
+  const { resetForm } = useCreateListingStore();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
   const t = useTranslations('createListing');
@@ -36,8 +37,6 @@ export default function CreateListingPage() {
       </div>
     );
   }
-
-  const { resetForm } = useCreateListingStore();
 
   const handleSaveDraft = () => {
     toast.success(t('draftSaved'));

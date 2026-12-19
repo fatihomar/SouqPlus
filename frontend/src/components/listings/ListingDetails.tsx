@@ -137,7 +137,9 @@ export default function ListingDetails({ listing }: ListingDetailsProps) {
       
       const res = await favoritesService.toggleFavorite(listing.id);
       if (res.success) {
-        toast.success(res.data.isFavorited ? t('savedSuccessfully') : t('removedFromSaved'));
+        const savedNow = Boolean(res.data?.isFavorite ?? res.data?.added);
+        setIsSaved(savedNow);
+        toast.success(savedNow ? t('savedSuccessfully') : t('removedFromSaved'));
       }
     } catch (error: any) {
       setIsSaved(!isSaved);

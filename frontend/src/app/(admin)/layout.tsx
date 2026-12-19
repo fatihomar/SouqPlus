@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth.store';
+import { authService } from '@/services/auth.service';
 import { LayoutDashboard, Users, Grid, LogOut, Search, Bell, Settings, FileText, ShieldCheck, Menu, Home, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useTranslations, useLocale } from 'next-intl';
@@ -15,7 +16,10 @@ const AdminSidebar = ({ onClose, isMobile }: { onClose?: () => void, isMobile?: 
   const t = useTranslations('admin');
   const tSidebar = useTranslations('sidebar');
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } catch {}
     logout();
     router.push('/');
     toast.success(t('logout'));

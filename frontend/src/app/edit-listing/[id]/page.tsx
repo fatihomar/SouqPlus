@@ -49,7 +49,7 @@ export default function EditListingPage({ params }: { params: Promise<{ id: stri
         // Map backend listing to frontend formData structure
         const mappedData: any = {
           title: listing.title,
-
+          whatsappNumber: listing.whatsappNumber || '',
           category: listing.category,
           listingType: listing.listingType,
           price: listing.price,

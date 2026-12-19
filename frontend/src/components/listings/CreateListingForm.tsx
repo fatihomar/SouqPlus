@@ -35,7 +35,6 @@ export default function CreateListingForm({ isEditMode = false, initialData, lis
   const t = useTranslations("createListing");
   const tErrors = useTranslations("errors");
   const locale = useLocale();
-  const { aiService } = require("@/services/ai.service");
 
   // Populate form with initial data when in edit mode
   useEffect(() => {
@@ -130,7 +129,7 @@ export default function CreateListingForm({ isEditMode = false, initialData, lis
     }
 
     if (previewUrls.length === 0) {
-      validationErrors['images'] = "You must upload at least one photo";
+      validationErrors['images'] = 'ERR_IMAGES_REQUIRED';
     }
 
     if (Object.keys(validationErrors).length > 0) {
@@ -188,7 +187,9 @@ export default function CreateListingForm({ isEditMode = false, initialData, lis
           brand: (formData.propertyDetails as any)?.brand,
           model: (formData.propertyDetails as any)?.model,
           year: Number((formData.propertyDetails as any)?.year),
-          mileage: Number((formData.propertyDetails as any)?.mileage) || undefined,
+          mileage: (formData.propertyDetails as any)?.mileage !== '' && (formData.propertyDetails as any)?.mileage !== undefined
+            ? Number((formData.propertyDetails as any)?.mileage)
+            : undefined,
           fuelType: (formData.propertyDetails as any)?.fuelType,
           transmission: (formData.propertyDetails as any)?.transmission,
           condition: (formData.propertyDetails as any)?.condition,
@@ -220,8 +221,9 @@ export default function CreateListingForm({ isEditMode = false, initialData, lis
       
       if (backendDetails && Array.isArray(backendDetails)) {
         errorMsg = backendDetails.map((d: any) => {
-          if (!d || typeof d.message !== 'string') return "Error";
-          try { return tErrors(d.message as any); } catch { return d.message; }
+          const errKey = d?.code || d?.message;
+          if (!errKey || typeof errKey !== 'string') return "Error";
+          try { return tErrors(errKey as any); } catch { return errKey; }
         }).join(' | ');
       } else if (errorMsg && errorMsg.startsWith('ERR_')) {
         try { errorMsg = tErrors(errorMsg as any); } catch {}

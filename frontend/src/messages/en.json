@@ -500,7 +500,9 @@
     "OFFER_RECEIVED": "You received a new offer of ${amount} for \"{title}\" from {name}.",
     "OFFER_ACCEPTED": "Congratulations! Your offer of ${amount} for \"{title}\" was accepted. Please contact the seller.",
     "OFFER_REJECTED": "Unfortunately, the seller rejected your offer of ${amount} for \"{title}\".",
-    "OFFER_REJECTED_AUTO": "Sorry, the listing \"{title}\" was closed because the seller accepted another offer."
+    "OFFER_REJECTED_AUTO": "Sorry, the listing \"{title}\" was closed because the seller accepted another offer.",
+    "OFFER_COMPLETED": "Purchase confirmed! Deal completed for ${amount} on \"{title}\".",
+    "OFFER_CANCELLED_BY_BUYER": "The buyer cancelled their offer of ${amount} for \"{title}\"."
   },
   "explore": {
     "all": "All",
