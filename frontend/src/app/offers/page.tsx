@@ -3,27 +3,22 @@
 import { useEffect, useState, Suspense } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { offersService } from "@/services/offers.service";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2, DollarSign, Check, X, ExternalLink, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { aiService } from "@/services/ai.service";
-import { Sparkles } from "lucide-react";
 
 function OffersContent() {
   const t = useTranslations("offers");
   const searchParams = useSearchParams();
   const router = useRouter();
-  const locale = useLocale();
   
   const [activeTab, setActiveTab] = useState<'received' | 'sent'>('received');
   const [receivedOffers, setReceivedOffers] = useState<any[]>([]);
   const [sentOffers, setSentOffers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
-  const [aiAdvice, setAiAdvice] = useState<Record<string, any>>({});
-  const [isAnalyzing, setIsAnalyzing] = useState<string | null>(null);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -78,21 +73,6 @@ function OffersContent() {
       toast.error(error.response?.data?.message || t("generalError"));
     } finally {
       setIsProcessing(null);
-    }
-  };
-
-  const handleAskAI = async (offer: any) => {
-    setIsAnalyzing(offer.id);
-    try {
-      const result = await aiService.negotiateOffer(offer.listing.price, offer.amount, "No message", locale);
-      if (result && result.data) {
-        setAiAdvice(prev => ({ ...prev, [offer.id]: result.data }));
-        toast.success(t("aiSuccess"));
-      }
-    } catch (err) {
-      toast.error(t("aiError"));
-    } finally {
-      setIsAnalyzing(null);
     }
   };
 
@@ -209,41 +189,10 @@ function OffersContent() {
                     </div>
                   </div>
 
-                  {/* AI Advice Badge (if exists) */}
-                  {aiAdvice[offer.id] && (
-                    <div className="w-full mt-3 p-4 rounded-xl bg-primary-50 border border-primary-light flex flex-col gap-2">
-                      <div className="flex items-center gap-2 font-bold text-primary-dark text-sm">
-                        <Sparkles className="w-4 h-4" /> 
-                        {t("aiAdviceLabel")}
-                        <span className={
-                          aiAdvice[offer.id].recommended_action === 'ACCEPT' ? 'text-green-600' :
-                          aiAdvice[offer.id].recommended_action === 'REJECT' ? 'text-red-600' : 'text-primary-dark'
-                        }>
-                          {aiAdvice[offer.id].recommended_action === 'ACCEPT' ? t("aiAccept") : 
-                           aiAdvice[offer.id].recommended_action === 'REJECT' ? t("aiReject") : t("aiNegotiate")}
-                        </span>
-                      </div>
-                      <p className="text-xs text-primary-dark">{aiAdvice[offer.id].reasoning}</p>
-                      <p className="text-xs font-medium text-primary-dark bg-white/50 p-2 rounded-lg mt-1 border border-primary-light/50">
-                        {t("aiReplySuggest")} "{aiAdvice[offer.id].suggested_reply}"
-                      </p>
-                    </div>
-                  )}
-
                   {/* Actions / Status */}
                   <div className="flex items-center gap-3 w-full md:w-auto mt-4 pt-4 border-t border-slate-100 justify-end flex-wrap">
                     {offer.status === 'PENDING' ? (
                       <>
-                        {!aiAdvice[offer.id] && (
-                          <button 
-                            disabled={isAnalyzing === offer.id}
-                            onClick={() => handleAskAI(offer)}
-                            className="w-full md:w-auto px-4 py-2.5 text-xs font-bold text-primary-dark bg-primary-50 border border-primary-light rounded-xl hover:bg-primary-light transition-colors flex items-center justify-center gap-1 disabled:opacity-50"
-                          >
-                            {isAnalyzing === offer.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                            {t("analyzeOfferBtn")}
-                          </button>
-                        )}
                         <button 
                           disabled={isProcessing === offer.id}
                           onClick={() => handleRespond(offer.id, 'REJECT')}
