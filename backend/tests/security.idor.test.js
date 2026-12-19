@@ -12,6 +12,10 @@ describe('IDOR & Security Tests', () => {
   let userA, userB, adminC;
   let tokenA, tokenB, tokenAdmin;
   let listingA, offerB, notificationA;
+  const runId = Date.now();
+  const emailA = `usera_${runId}@test.com`;
+  const emailB = `userb_${runId}@test.com`;
+  const emailAdmin = `admin_${runId}@test.com`;
 
   beforeAll(async () => {
     // Hash password
@@ -20,7 +24,7 @@ describe('IDOR & Security Tests', () => {
     // Create User A
     userA = await prisma.user.create({
       data: {
-        email: 'usera@test.com',
+        email: emailA,
         fullName: 'User A',
         passwordHash,
         role: 'BUYER'
@@ -30,7 +34,7 @@ describe('IDOR & Security Tests', () => {
     // Create User B
     userB = await prisma.user.create({
       data: {
-        email: 'userb@test.com',
+        email: emailB,
         fullName: 'User B',
         passwordHash,
         role: 'SELLER'
@@ -40,7 +44,7 @@ describe('IDOR & Security Tests', () => {
     // Create Admin
     adminC = await prisma.user.create({
       data: {
-        email: 'admin@test.com',
+        email: emailAdmin,
         fullName: 'Admin',
         passwordHash,
         role: 'ADMIN'
@@ -48,13 +52,13 @@ describe('IDOR & Security Tests', () => {
     });
 
     // Generate Tokens by logging in
-    const loginA = await request(app).post('/api/auth/login').send({ email: 'usera@test.com', password: 'password123' });
+    const loginA = await request(app).post('/api/auth/login').send({ email: emailA, password: 'password123' });
     tokenA = loginA.headers['set-cookie'][0]; // Get the HttpOnly cookie
 
-    const loginB = await request(app).post('/api/auth/login').send({ email: 'userb@test.com', password: 'password123' });
+    const loginB = await request(app).post('/api/auth/login').send({ email: emailB, password: 'password123' });
     tokenB = loginB.headers['set-cookie'][0];
 
-    const loginAdmin = await request(app).post('/api/auth/login').send({ email: 'admin@test.com', password: 'password123' });
+    const loginAdmin = await request(app).post('/api/auth/login').send({ email: emailAdmin, password: 'password123' });
     tokenAdmin = loginAdmin.headers['set-cookie'][0];
 
     // Create a Listing owned by User A
@@ -90,7 +94,46 @@ describe('IDOR & Security Tests', () => {
     });
   });
 
-  describe('Listings IDOR Protection', () => {
+  afterAll(async () => {
+    const testUserIds = [userA?.id, userB?.id, adminC?.id].filter(Boolean);
+    if (notificationA?.id) {
+      await prisma.notification.deleteMany({ where: { id: notificationA.id } });
+    }
+    if (offerB?.id) {
+      await prisma.offer.deleteMany({ where: { id: offerB.id } });
+    }
+    if (listingA?.id) {
+      await prisma.listing.deleteMany({ where: { id: listingA.id } });
+    }
+    if (testUserIds.length > 0) {
+      await prisma.notification.deleteMany({ where: { userId: { in: testUserIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: testUserIds } } });
+    }
+    await prisma.$disconnect();
+  });
+
+  describe('Authentication & Sensitive Data Protection', () => {
+    it('Should block unauthenticated requests to protected endpoints', async () => {
+      const res = await request(app).get('/api/auth/me');
+      expect(res.statusCode).toBe(401);
+
+      const createRes = await request(app).post('/api/listings').send({ title: 'No Auth' });
+      expect(createRes.statusCode).toBe(401);
+    });
+
+    it('Should not expose passwordHash or resetCode in /api/auth/me', async () => {
+      const res = await request(app)
+        .get('/api/auth/me')
+        .set('Cookie', tokenA);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.data.email).toBe(emailA);
+      expect(res.body.data.passwordHash).toBeUndefined();
+      expect(res.body.data.resetCode).toBeUndefined();
+    });
+  });
+
+  describe('Listings IDOR & Validation Protection', () => {
     it('Should block User B from editing Listing A', async () => {
       const res = await request(app)
         .put(`/api/listings/${listingA.id}`)
@@ -100,15 +143,30 @@ describe('IDOR & Security Tests', () => {
       expect(res.statusCode).toBe(403);
     });
 
+    it('Should block User B from deleting Listing A', async () => {
+      const res = await request(app)
+        .delete(`/api/listings/${listingA.id}`)
+        .set('Cookie', tokenB);
+      
+      expect(res.statusCode).toBe(403);
+    });
+
+    it('Should reject negative price when updating Listing A', async () => {
+      const res = await request(app)
+        .put(`/api/listings/${listingA.id}`)
+        .set('Cookie', tokenA)
+        .send({ price: -500 });
+
+      expect(res.statusCode).toBe(400);
+    });
+
     it('Should allow User A to edit Listing A', async () => {
       const res = await request(app)
         .put(`/api/listings/${listingA.id}`)
         .set('Cookie', tokenA)
         .send({ title: 'Updated Title' });
       
-      // Wait, validation might fail if other fields are required. But if it passes, it should be 200.
-      // If validation fails it's 400. But definitely not 403.
-      expect(res.statusCode).not.toBe(403);
+      expect(res.statusCode).toBe(200);
     });
   });
 

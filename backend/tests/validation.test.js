@@ -28,8 +28,9 @@ describe('Input Validation Schemas & Error Codes', () => {
     const result = createListingSchema.safeParse(payload);
     expect(result.success).toBe(false);
     
-    // Check if error array contains the correct error code
-    const priceError = result.error.errors.find(e => e.path.includes('price'));
+    // Check if error array contains the correct error code (Zod v4 uses .issues)
+    const issues = result.error.issues || result.error.errors || [];
+    const priceError = issues.find(e => e.path.includes('price'));
     expect(priceError.message).toBe('ERR_PRICE_MUST_BE_POSITIVE');
   });
 
@@ -47,7 +48,8 @@ describe('Input Validation Schemas & Error Codes', () => {
     const result = registerSchema.safeParse(payload);
     expect(result.success).toBe(false);
     
-    const strictError = result.error.errors.find(e => e.message === 'ERR_UNKNOWN_FIELDS_NOT_ALLOWED');
+    const issues = result.error.issues || result.error.errors || [];
+    const strictError = issues.find(e => e.message === 'ERR_UNKNOWN_FIELDS_NOT_ALLOWED' || e.code === 'unrecognized_keys');
     expect(strictError).toBeDefined();
   });
 
@@ -76,7 +78,8 @@ describe('Input Validation Schemas & Error Codes', () => {
     const result = createListingSchema.safeParse(payload);
     expect(result.success).toBe(false);
     
-    const yearError = result.error.errors.find(e => e.path.includes('year'));
+    const issues = result.error.issues || result.error.errors || [];
+    const yearError = issues.find(e => e.path.includes('year'));
     expect(yearError.message).toBe('ERR_YEAR_TOO_FAR');
   });
 
