@@ -61,7 +61,7 @@ app.use(helmet({
 
 // 4. Body Parsers (limits set per route type)
 // Allow larger payloads for specific routes that need it
-app.use(['/api/listings', '/api/v1/listings', '/api/ai', '/api/v1/ai'], express.json({ limit: '10mb' }));
+app.use(['/api/listings', '/api/v1/listings'], express.json({ limit: '10mb' }));
 app.use(['/api/listings', '/api/v1/listings'], express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Default strict limits for everything else (Login, Messages, Offers, etc)
@@ -78,8 +78,8 @@ const isProduction = process.env.NODE_ENV === 'production';
 const csrfProtection = csurf({ 
   cookie: {
     httpOnly: true,
-    secure: true, // Always true for cross-origin between Vercel and Render
-    sameSite: 'none', // Always 'none' for cross-origin
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days (prevents EBADCSRFTOKEN after browser restart if session clears)
   } 
 });
@@ -109,7 +109,6 @@ import messagesRoutes from './routes/messages.routes.js';
 import favoritesRoutes from './routes/favorites.routes.js';
 import notificationsRoutes from './routes/notifications.routes.js';
 import offersRoutes from './routes/offers.routes.js';
-import aiRoutes from './routes/ai.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import myListingsStatsRoutes from './routes/myListingsStats.routes.js';
 
@@ -121,7 +120,6 @@ app.use(['/api/messages', '/api/v1/messages'], messagesRoutes);
 app.use(['/api/favorites', '/api/v1/favorites'], favoritesRoutes);
 app.use(['/api/notifications', '/api/v1/notifications'], notificationsRoutes);
 app.use(['/api/offers', '/api/v1/offers'], offersRoutes);
-app.use(['/api/ai', '/api/v1/ai'], aiRoutes);
 app.use(['/api/admin', '/api/v1/admin'], adminRoutes);
 
 // Basic 404 Route (لمعالجة الروابط غير الموجودة)

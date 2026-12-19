@@ -6,11 +6,14 @@
  */
 const validate = (schema) => async (req, res, next) => {
   try {
-    await schema.parseAsync({
+    const parsed = await schema.parseAsync({
       body: req.body,
       query: req.query,
       params: req.params,
     });
+    if (parsed && parsed.body !== undefined) {
+      req.body = parsed.body;
+    }
     return next();
   } catch (error) {
     if (error.name === 'ZodError') {

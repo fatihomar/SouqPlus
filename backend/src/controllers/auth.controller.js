@@ -25,8 +25,8 @@ class AuthController {
       // تعيين الكوكي
       res.cookie('token', token, {
         httpOnly: true,
-        secure: true, // Always true for cross-origin
-        sameSite: 'none', // Always 'none' for cross-origin
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -42,9 +42,10 @@ class AuthController {
 
   async getMe(req, res, next) {
     try {
+      const { passwordHash, resetCode, resetCodeExpiresAt, tokenVersion, ...safeUser } = req.user;
       res.status(200).json({
         success: true,
-        data: req.user,
+        data: safeUser,
       });
     } catch (error) {
       next(error);
@@ -74,10 +75,12 @@ class AuthController {
         });
       }
 
+      const isProduction = process.env.NODE_ENV === 'production';
+
       res.clearCookie('token', {
         httpOnly: true,
-        secure: true,
-        sameSite: 'none',
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
       });
 
       res.status(200).json({
@@ -166,8 +169,8 @@ class AuthController {
 
       res.cookie('token', token, {
         httpOnly: true,
-        secure: true, // Always true for cross-origin
-        sameSite: 'none', // Always 'none' for cross-origin
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 

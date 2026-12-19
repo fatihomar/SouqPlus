@@ -1,8 +1,9 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 // تحديد الهوية بناءً على IP مع البريد الإلكتروني لمنع قفل مستخدمين آخرين على نفس الشبكة
-export const authKeyGenerator = (req, res) => {
-  return req.body?.email ? `${req.ip}_${req.body.email}` : req.ip;
+export const authKeyGenerator = (req) => {
+  const ip = ipKeyGenerator(req.ip);
+  return req.body?.email ? `${ip}_${req.body.email}` : ip;
 };
 
 // تقييد محاولات تسجيل الدخول (5 محاولات لكل 15 دقيقة)
@@ -35,22 +36,12 @@ export const forgotPasswordLimiter = rateLimit({
   legacyHeaders: false, 
 });
 
-// تقييد طلبات الذكاء الاصطناعي الثقيلة (10 محاولات كل 30 دقيقة للمستخدم)
-export const aiLimiter = rateLimit({
-  windowMs: 30 * 60 * 1000,
-  max: 10,
-  message: { success: false, error: 'تجاوزت الحد المسموح من استخدام الذكاء الاصطناعي. يرجى المحاولة لاحقاً.' },
-  keyGenerator: (req, res) => req.user?.id || req.ip,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 // Admin General Rate Limiter (100 requests per minute)
 export const adminGeneralLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 100,
   message: { success: false, error: 'تم تجاوز الحد المسموح للإدارة. يرجى الانتظار.' },
-  keyGenerator: (req, res) => req.user?.id || req.ip,
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -60,7 +51,7 @@ export const adminSensitiveLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 20,
   message: { success: false, error: 'تم تجاوز الحد المسموح للعمليات الحساسة. يرجى الانتظار.' },
-  keyGenerator: (req, res) => req.user?.id || req.ip,
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
   standardHeaders: true,
   legacyHeaders: false,
 });

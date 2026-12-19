@@ -20,10 +20,13 @@ const errorMiddleware = (err, req, res, next) => {
   monitorError(err, req);
 
   // 2. Prepare Public Error Response
-  let status = err.statusCode || 500;
+  let status = err.statusCode || err.status || 500;
   let errorCode = err.code || 'SERVER_ERROR';
 
-  if (status === 500) {
+  if (err.code === 'EBADCSRFTOKEN') {
+    status = 403;
+    errorCode = 'INVALID_CSRF_TOKEN';
+  } else if (status === 500) {
     errorCode = 'SERVER_ERROR';
   } else {
     errorCode = err.code || 'BAD_REQUEST';
@@ -41,12 +44,13 @@ const errorMiddleware = (err, req, res, next) => {
     errorCode = 'DATABASE_ERROR';
   }
 
-  // 3. Send Response
+  // 3. Send Response (never leak raw internal messages on 500 errors)
+  const publicMessage = status === 500 ? 'SERVER_ERROR' : (err.message || errorCode);
   res.status(status).json({
     success: false,
     error: {
       code: errorCode,
-      message: err.message || errorCode
+      message: publicMessage
     },
     requestId
   });
